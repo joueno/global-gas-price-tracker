@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Global Gas Price Tracker</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #f4f4f4;
+      text-align: center;
+    }
+
+    table {
+      margin: auto;
+      border-collapse: collapse;
+      width: 70%;
+    }
+
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px;
+    }
+
+    th {
+      background: #333;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🌍 Global Gas Price Tracker</h1>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Country</th>
+        <th>Gas Price</th>
+        <th>Unit</th>
+        <th>Last Updated</th>
+      </tr>
+    </thead>
+    <tbody id="gasTableBody">
+      <!-- Firebase data will populate here -->
+    </tbody>
+  </table>
+
+  <!-- Firebase scripts -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+    // Your Firebase config
+    const firebaseConfig = {
+      apiKey: "AIzaSyBHawVn9KxixbwEfxTbEHTAeQMHYhkKPkE",
+      authDomain: "gas-price-tracker-2af82.firebaseapp.com",
+      databaseURL: "https://gas-price-tracker-2af82-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "gas-price-tracker-2af82",
+      storageBucket: "gas-price-tracker-2af82.firebasestorage.app",
+      messagingSenderId: "287829054172",
+      appId: "1:287829054172:web:5a82ff32dcc70a9d5d1a19"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // Reference to gas_prices in database
+    const gasRef = ref(db, 'gas_prices');
+
+    // Listen for changes and update table
+    onValue(gasRef, (snapshot) => {
+      const data = snapshot.val();
+      const tbody = document.getElementById('gasTableBody');
+      tbody.innerHTML = ''; // clear table first
+      const today = new Date().toLocaleDateString();
+
+      for (let country in data) {
+        const row = `<tr>
+          <td>${country.replace('_', ' ')}</td>
+          <td>${data[country].price}</td>
+          <td>${data[country].currency}/L</td>
+          <td>${today}</td>
+        </tr>`;
+        tbody.innerHTML += row;
+      }
+    });
+  </script>
+
+</body>
+</html>
